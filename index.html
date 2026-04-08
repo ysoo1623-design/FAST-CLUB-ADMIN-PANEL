@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fast Club — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--navy:#001e4d;--gold:#ceb477;--red:#ef4444;--green:#22c55e;--orange:#f97316;--violet:#7c3aed;--bg:#f1f5f9}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--navy);color:#fff;padding:0;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;transition:.3s}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.logo-text{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:26px;letter-spacing:1px}
+.logo-text span{color:var(--gold)}
+.logo-sub{font-size:11px;color:rgba(255,255,255,0.5);font-weight:600;margin-top:2px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:14px 20px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s;color:rgba(255,255,255,0.7);border-left:3px solid transparent}
+.nav-link:hover{background:rgba(255,255,255,0.08);color:#fff}
+.nav-link.active{background:rgba(255,255,255,0.12);color:#fff;border-left-color:var(--gold)}
+.nav-link i{width:20px;text-align:center;font-size:16px}
+.nav-section-title{padding:16px 20px 6px;font-size:10px;font-weight:800;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px}
+.main{margin-left:240px;flex:1;padding:24px;min-height:100vh}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.top-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.page-title{font-size:24px;font-weight:900}
+.page-sub{font-size:13px;color:#64748b;font-weight:600;margin-top:2px}
+.badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:50px;font-size:11px;font-weight:800}
+.badge-green{background:#dcfce7;color:#16a34a}
+.badge-red{background:#fee2e2;color:#dc2626}
+.badge-orange{background:#fff7ed;color:#c2410c}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-gray{background:#f1f5f9;color:#64748b}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
+.stat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;margin-bottom:14px}
+.stat-val{font-size:28px;font-weight:900;font-family:'Rajdhani',sans-serif;color:var(--navy)}
+.stat-lbl{font-size:12px;font-weight:700;color:#94a3b8;margin-top:2px}
+.stat-delta{font-size:12px;font-weight:700;margin-top:6px}
+
+/* TABLE */
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,0.06);overflow:hidden;margin-bottom:20px}
+.card-head{padding:18px 20px;border-bottom:1.5px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center}
+.card-title{font-weight:900;font-size:16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:12px 16px;text-align:left;font-weight:800;color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid #f1f5f9;background:#fafbfc}
+td{padding:13px 16px;border-bottom:1px solid #f8f9fe;vertical-align:middle;font-weight:700}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfc}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#cde9ff,#f5dfa0);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:var(--navy)}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:8px;font-weight:800;font-size:12px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-warning{background:var(--orange);color:#fff}
+.btn-outline{background:transparent;border:2px solid #e2e8f0;color:#64748b}
+.btn-sm{padding:6px 12px;font-size:11px}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-full{grid-column:1/-1}
+.fgroup{display:flex;flex-direction:column;gap:6px}
+.flabel{font-weight:800;font-size:13px;color:var(--navy)}
+.finput{padding:12px 14px;border-radius:10px;border:2px solid #e2e8f0;font-size:14px;font-family:'Nunito',sans-serif;font-weight:700;color:var(--navy);outline:none;transition:.15s;background:#fff}
+.finput:focus{border-color:var(--navy)}
+.fselect{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 14px center;background-size:12px;padding-right:40px}
+
+/* TABS */
+.tab-bar{display:flex;gap:0;border-bottom:2px solid #f1f5f9;margin-bottom:20px}
+.tab-item{padding:12px 20px;font-weight:800;font-size:13px;cursor:pointer;color:#94a3b8;border-bottom:3px solid transparent;transition:.2s}
+.tab-item.active{color:var(--navy);border-bottom-color:var(--navy)}
+
+/* GIFT CODE */
+.code-display{background:linear-gradient(135deg,var(--navy),#003080);border-radius:16px;padding:24px;color:#fff;text-align:center;margin-top:16px;display:none}
+.code-val{font-size:32px;font-weight:900;font-family:'Rajdhani',sans-serif;letter-spacing:4px;background:rgba(255,255,255,0.15);padding:12px 24px;border-radius:12px;display:inline-block;margin:12px 0}
+.code-exp{font-size:13px;opacity:.7}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex;animation:fadeIn .2s}
+.modal{background:#fff;border-radius:20px;padding:28px;width:90%;max-width:480px;max-height:85vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-size:18px;font-weight:900}
+.modal-close{width:32px;height:32px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* SEARCH */
+.search-bar{display:flex;gap:10px;align-items:center;margin-bottom:20px}
+.search-inp{flex:1;padding:11px 16px;border-radius:10px;border:2px solid #e2e8f0;font-size:13px;font-family:'Nunito',sans-serif;font-weight:700;outline:none}
+.search-inp:focus{border-color:var(--navy)}
+
+/* TOAST */
+.toast{position:fixed;top:20px;right:20px;background:var(--navy);color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;font-size:14px;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* SIDEBAR TOGGLE */
+.sidebar-toggle{display:none;position:fixed;top:16px;left:16px;z-index:100;background:var(--navy);color:#fff;border:none;width:40px;height:40px;border-radius:10px;font-size:18px;cursor:pointer}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);width:220px}.sidebar.open{transform:none}.main{margin-left:0}.sidebar-toggle{display:flex;align-items:center;justify-content:center}.stats-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">FAST<span>CLUB</span></div>
+      <div class="logo-sub">Admin Command Center</div>
+    </div>
+    <div style="overflow-y:auto;flex:1;padding:10px 0">
+      <div class="nav-section-title">Dashboard</div>
+      <div class="nav-link active" onclick="showAdminPage('pg-dashboard',this)"><i class="fas fa-chart-line"></i> Dashboard</div>
+      <div class="nav-section-title">User Management</div>
+      <div class="nav-link" onclick="showAdminPage('pg-users',this)"><i class="fas fa-users"></i> All Users</div>
+      <div class="nav-link" onclick="showAdminPage('pg-bans',this)"><i class="fas fa-ban"></i> Banned Users</div>
+      <div class="nav-section-title">Financials</div>
+      <div class="nav-link" onclick="showAdminPage('pg-deposits',this)"><i class="fas fa-arrow-down"></i> Deposit Requests</div>
+      <div class="nav-link" onclick="showAdminPage('pg-withdrawals',this)"><i class="fas fa-arrow-up"></i> Withdrawal Requests</div>
+      <div class="nav-link" onclick="showAdminPage('pg-transactions',this)"><i class="fas fa-exchange-alt"></i> All Transactions</div>
+      <div class="nav-section-title">Tools</div>
+      <div class="nav-link" onclick="showAdminPage('pg-gifts',this)"><i class="fas fa-gift"></i> Gift Code Generator</div>
+      <div class="nav-link" onclick="showAdminPage('pg-announce',this)"><i class="fas fa-bullhorn"></i> Announcements</div>
+      <div class="nav-link" onclick="showAdminPage('pg-settings',this)"><i class="fas fa-cog"></i> Settings</div>
+      <div style="margin-top:auto;padding:16px 0;border-top:1px solid rgba(255,255,255,0.1)">
+        <div class="nav-link" onclick="window.open('fastclub.html','_blank')"><i class="fas fa-external-link-alt"></i> View Platform</div>
+        <div class="nav-link" style="color:var(--red)" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    
+    <!-- LOGIN PAGE -->
+    <div id="pg-adminlogin" class="page active" style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px">
+      <div style="background:#fff;border-radius:20px;padding:40px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,0.1)">
+        <div style="text-align:center;margin-bottom:32px">
+          <div style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:var(--navy)">FAST<span style="color:var(--gold)">CLUB</span></div>
+          <div style="font-size:14px;color:#64748b;font-weight:600;margin-top:4px">Admin Panel</div>
+        </div>
+        <div class="fgroup" style="margin-bottom:16px">
+          <label class="flabel">Username</label>
+          <input id="admin-user" type="text" class="finput" placeholder="admin" value="admin">
+        </div>
+        <div class="fgroup" style="margin-bottom:24px">
+          <label class="flabel">Password</label>
+          <input id="admin-pass" type="password" class="finput" placeholder="••••••••" value="admin123">
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="adminLogin()">Sign In →</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="pg-dashboard" class="page" style="display:none">
+      <div class="top-head">
+        <div><div class="page-title">Dashboard</div><div class="page-sub">Welcome back, Admin! Here's what's happening today.</div></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div style="font-size:13px;font-weight:700;color:#64748b" id="admin-time"></div>
+          <button class="btn btn-primary" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#3b82f6,#2563eb)"><i class="fas fa-users"></i></div><div class="stat-val" id="stat-users">0</div><div class="stat-lbl">Total Users</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a)"><i class="fas fa-rupee-sign"></i></div><div class="stat-val" id="stat-deposits">₹0</div><div class="stat-lbl">Total Deposits</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#f97316,#ea580c)"><i class="fas fa-arrow-up"></i></div><div class="stat-val" id="stat-withdrawals">₹0</div><div class="stat-lbl">Total Withdrawals</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)"><i class="fas fa-clock"></i></div><div class="stat-val" id="stat-pending">0</div><div class="stat-lbl">Pending Requests</div></div>
+      </div>
+      <!-- Recent activity -->
+      <div class="card">
+        <div class="card-head"><div class="card-title">Recent Activity</div><button class="btn btn-outline btn-sm" onclick="showAdminPage('pg-transactions',document.querySelector('.nav-link:nth-child(8)'))">View All</button></div>
+        <div id="recent-activity" style="padding:16px;color:#94a3b8;font-weight:700;text-align:center">Loading...</div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="pg-users" class="page" style="display:none">
+      <div class="top-head">
+        <div><div class="page-title">User Management</div><div class="page-sub">Manage all registered users</div></div>
+        <button class="btn btn-primary" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+      <div class="search-bar">
+        <input id="user-search" type="text" class="search-inp" placeholder="Search by phone, UID, or invite code...">
+        <button class="btn btn-primary" onclick="filterUsers()"><i class="fas fa-search"></i></button>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">All Users (<span id="user-count">0</span>)</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Phone / UID</th><th>Balance</th><th>VIP</th><th>Deposits</th><th>EXP</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="user-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANNED -->
+    <div id="pg-bans" class="page" style="display:none">
+      <div class="top-head"><div><div class="page-title">Banned Users</div><div class="page-sub">Manage banned accounts</div></div></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Phone</th><th>Ban Date</th><th>Actions</th></tr></thead>
+            <tbody id="ban-table-body"><tr><td colspan="4" style="text-align:center;padding:30px;color:#94a3b8">No banned users</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSITS -->
+    <div id="pg-deposits" class="page" style="display:none">
+      <div class="top-head">
+        <div><div class="page-title">Deposit Requests</div><div class="page-sub">Approve or reject pending deposits</div></div>
+        <button class="btn btn-primary" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item active" onclick="filterDepStatus('pending',this)">Pending <span class="badge badge-orange" id="dep-pending-count">0</span></div>
+        <div class="tab-item" onclick="filterDepStatus('completed',this)">Approved</div>
+        <div class="tab-item" onclick="filterDepStatus('rejected',this)">Rejected</div>
+        <div class="tab-item" onclick="filterDepStatus('all',this)">All</div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Channel</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="deposit-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS -->
+    <div id="pg-withdrawals" class="page" style="display:none">
+      <div class="top-head">
+        <div><div class="page-title">Withdrawal Requests</div><div class="page-sub">Process pending withdrawal requests</div></div>
+        <button class="btn btn-primary" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item active" onclick="filterWithdrawStatus('pending',this)">Pending <span class="badge badge-orange" id="wit-pending-count">0</span></div>
+        <div class="tab-item" onclick="filterWithdrawStatus('completed',this)">Completed</div>
+        <div class="tab-item" onclick="filterWithdrawStatus('rejected',this)">Rejected</div>
+        <div class="tab-item" onclick="filterWithdrawStatus('all',this)">All</div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Account</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="withdraw-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div id="pg-transactions" class="page" style="display:none">
+      <div class="top-head"><div><div class="page-title">All Transactions</div><div class="page-sub">Complete financial history</div></div></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Type</th><th>Amount</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody id="all-tx-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GIFT CODES -->
+    <div id="pg-gifts" class="page" style="display:none">
+      <div class="top-head"><div><div class="page-title">Gift Code Generator</div><div class="page-sub">Create one-time use gift codes for users</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card" style="padding:24px">
+          <div class="card-head" style="padding:0;margin-bottom:20px;border:none"><div class="card-title">Generate New Code</div></div>
+          <div class="fgroup" style="margin-bottom:16px">
+            <label class="flabel">Reward Amount (₹)</label>
+            <input id="gift-amt" type="number" class="finput" placeholder="e.g. 100" min="10">
+          </div>
+          <div class="fgroup" style="margin-bottom:16px">
+            <label class="flabel">Validity (minutes)</label>
+            <input id="gift-exp" type="number" class="finput" placeholder="e.g. 10" value="10" min="1" max="1440">
+          </div>
+          <div class="fgroup" style="margin-bottom:20px">
+            <label class="flabel">Max Redemptions</label>
+            <input id="gift-max" type="number" class="finput" placeholder="1" value="1" min="1">
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:14px;font-size:14px" onclick="generateGiftCode()">🎁 Generate Code</button>
+          <div class="code-display" id="gift-result">
+            <div style="font-size:12px;opacity:.7;margin-bottom:4px">Your gift code:</div>
+            <div class="code-val" id="gift-code-val">--------</div>
+            <div class="code-exp" id="gift-code-exp">Valid for 10 minutes</div>
+            <button class="btn btn-outline" style="margin-top:12px;color:#fff;border-color:rgba(255,255,255,0.3)" onclick="copyGiftCode()">📋 Copy Code</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Generated Codes</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Amount</th><th>Expires</th><th>Used</th></tr></thead>
+              <tbody id="gift-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div id="pg-announce" class="page" style="display:none">
+      <div class="top-head"><div><div class="page-title">Announcements</div><div class="page-sub">Manage platform announcements</div></div></div>
+      <div class="card" style="padding:24px;margin-bottom:20px">
+        <div class="fgroup" style="margin-bottom:16px">
+          <label class="flabel">Announcement Text</label>
+          <textarea id="announce-text" class="finput" rows="3" style="resize:vertical" placeholder="Enter announcement message...">🎉🎉🎉 Welcome to Fast Club! We provide a brand new gaming experience. Bet responsibly. Customer service will NEVER send links — beware of scams!</textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveAnnouncement()">💾 Save & Publish</button>
+      </div>
+      <div class="card" style="padding:24px">
+        <div class="flabel" style="margin-bottom:12px">Preview:</div>
+        <div style="background:#fffbf0;border-radius:12px;padding:14px;font-size:14px;font-weight:600;color:#555" id="announce-preview"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="pg-settings" class="page" style="display:none">
+      <div class="top-head"><div><div class="page-title">Settings</div><div class="page-sub">Platform configuration</div></div></div>
+      <div class="card" style="padding:24px;margin-bottom:20px">
+        <div class="card-title" style="margin-bottom:20px">Platform Settings</div>
+        <div class="form-grid">
+          <div class="fgroup">
+            <label class="flabel">Commission Rate (%)</label>
+            <input type="number" class="finput" value="0.6" step="0.1" min="0" max="10">
+          </div>
+          <div class="fgroup">
+            <label class="flabel">Platform Fee (%)</label>
+            <input type="number" class="finput" value="2" step="0.1" min="0" max="50">
+          </div>
+          <div class="fgroup">
+            <label class="flabel">Min Deposit (₹)</label>
+            <input type="number" class="finput" value="100">
+          </div>
+          <div class="fgroup">
+            <label class="flabel">Min Withdrawal (₹)</label>
+            <input type="number" class="finput" value="100">
+          </div>
+          <div class="fgroup">
+            <label class="flabel">Telegram Support Link</label>
+            <input type="text" class="finput" value="https://t.me/mentor_Trisha">
+          </div>
+          <div class="fgroup">
+            <label class="flabel">Admin Password</label>
+            <input type="password" class="finput" placeholder="Change admin password">
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:20px;padding:12px 28px" onclick="showToast('Settings saved successfully!')">💾 Save Settings</button>
+      </div>
+    </div>
+
+  </div><!-- end main -->
+</div><!-- end shell -->
+
+<!-- USER EDIT MODAL -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="user-modal-title">Edit User</div>
+      <div class="modal-close" onclick="closeModal('user-modal')"><i class="fas fa-times"></i></div>
+    </div>
+    <div class="fgroup" style="margin-bottom:14px">
+      <label class="flabel">Balance (₹)</label>
+      <input id="edit-balance" type="number" class="finput" placeholder="New balance">
+    </div>
+    <div class="fgroup" style="margin-bottom:14px">
+      <label class="flabel">EXP</label>
+      <input id="edit-exp" type="number" class="finput" placeholder="Experience points">
+    </div>
+    <div class="fgroup" style="margin-bottom:20px">
+      <label class="flabel">VIP Level</label>
+      <select id="edit-vip" class="finput fselect">
+        <option value="0">VIP 0</option><option value="1">VIP 1</option><option value="2">VIP 2</option><option value="3">VIP 3</option><option value="4">VIP 4</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-success" style="flex:1" onclick="saveUserEdit()">💾 Save Changes</button>
+      <button class="btn btn-danger" style="flex:1" onclick="toggleBan()">🚫 Toggle Ban</button>
+    </div>
+  </div>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="reject-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Reject Request</div>
+      <div class="modal-close" onclick="closeModal('reject-modal')"><i class="fas fa-times"></i></div>
+    </div>
+    <div class="fgroup" style="margin-bottom:20px">
+      <label class="flabel">Rejection Reason</label>
+      <textarea id="reject-reason" class="finput" rows="3" placeholder="Enter reason for rejection..."></textarea>
+    </div>
+    <button class="btn btn-danger" style="width:100%;padding:12px" onclick="confirmReject()">Confirm Rejection</button>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"></div>
+
+<script>
+// ==================== STATE ====================
+let adminLoggedIn = false;
+let allUsers = {};
+let currentEditUid = null;
+let currentRejectItem = null;
+let currentRejectType = null;
+let depFilter = 'pending';
+let witFilter = 'pending';
+let generatedGiftCode = '';
+
+// ==================== AUTH ====================
+function adminLogin() {
+  const u = document.getElementById('admin-user').value;
+  const p = document.getElementById('admin-pass').value;
+  // Default credentials - change in production!
+  if (u === 'admin' && p === 'admin123') {
+    adminLoggedIn = true;
+    document.getElementById('pg-adminlogin').style.display = 'none';
+    showAdminPage('pg-dashboard', document.querySelector('.nav-link'));
+    loadAllData();
+    setInterval(updateClock, 1000);
+    updateClock();
+  } else {
+    showToast('Invalid credentials');
+  }
+}
+function adminLogout() { adminLoggedIn = false; location.reload(); }
+
+// ==================== DATA ====================
+function loadAllData() {
+  const stored = localStorage.getItem('fc_users');
+  allUsers = stored ? JSON.parse(stored) : {};
+  renderDashboard();
+  renderUsers();
+  renderDeposits();
+  renderWithdrawals();
+  renderAllTx();
+  renderGiftCodes();
+  renderBans();
+}
+function refreshData() { loadAllData(); showToast('Data refreshed!'); }
+
+function getAllTransactions() {
+  const txs = [];
+  Object.values(allUsers).forEach(u => {
+    (u.transactions || []).forEach(t => {
+      txs.push({ ...t, uid: u.uid, phone: u.phone || '—', userName: 'Member' + (u.uid||'').slice(-6)?.toUpperCase() });
+    });
+  });
+  return txs.sort((a,b) => b.time - a.time);
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const users = Object.values(allUsers);
+  const txs = getAllTransactions();
+  const totalDep = txs.filter(t => t.type === 'Deposit' && t.status === 'completed').reduce((s,t) => s + t.amount, 0);
+  const totalWit = txs.filter(t => t.type === 'Withdraw' && t.status === 'completed').reduce((s,t) => s + Math.abs(t.amount), 0);
+  const pending = txs.filter(t => t.status === 'pending').length;
+  document.getElementById('stat-users').textContent = users.length;
+  document.getElementById('stat-deposits').textContent = '₹' + totalDep.toFixed(0);
+  document.getElementById('stat-withdrawals').textContent = '₹' + totalWit.toFixed(0);
+  document.getElementById('stat-pending').textContent = pending;
+  document.getElementById('dep-pending-count').textContent = txs.filter(t=>t.type==='Deposit'&&t.status==='pending').length;
+  document.getElementById('wit-pending-count').textContent = txs.filter(t=>t.type==='Withdraw'&&t.status==='pending').length;
+  const recent = document.getElementById('recent-activity');
+  const recentTx = txs.slice(0,8);
+  if (!recentTx.length) { recent.innerHTML = '<div style="color:#94a3b8;font-weight:700;text-align:center;padding:20px">No activity yet</div>'; return; }
+  recent.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr><th style="padding:10px 16px;text-align:left;color:#94a3b8;font-size:11px;font-weight:800;text-transform:uppercase">User</th><th style="padding:10px 16px;text-align:left;color:#94a3b8;font-size:11px;font-weight:800;text-transform:uppercase">Type</th><th style="padding:10px 16px;text-align:left;color:#94a3b8;font-size:11px;font-weight:800;text-transform:uppercase">Amount</th><th style="padding:10px 16px;text-align:left;color:#94a3b8;font-size:11px;font-weight:800;text-transform:uppercase">Time</th><th style="padding:10px 16px;text-align:left;color:#94a3b8;font-size:11px;font-weight:800;text-transform:uppercase">Status</th></tr></thead>
+    <tbody>${recentTx.map(t => {
+      const statusBadge = t.status==='completed'?'badge-green':t.status==='pending'?'badge-orange':'badge-red';
+      return `<tr><td style="padding:12px 16px;font-weight:700;border-bottom:1px solid #f8f9fe">${t.userName}</td><td style="padding:12px 16px;border-bottom:1px solid #f8f9fe"><span class="badge badge-blue">${t.type}</span></td><td style="padding:12px 16px;font-weight:900;border-bottom:1px solid #f8f9fe;font-family:'Rajdhani',sans-serif;font-size:16px">₹${Math.abs(t.amount).toFixed(2)}</td><td style="padding:12px 16px;color:#94a3b8;font-weight:600;font-size:12px;border-bottom:1px solid #f8f9fe">${new Date(t.time).toLocaleString()}</td><td style="padding:12px 16px;border-bottom:1px solid #f8f9fe"><span class="badge ${statusBadge}">${t.status}</span></td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+// ==================== USERS ====================
+let filteredUsers = [];
+
+function renderUsers(search = '') {
+  const users = Object.values(allUsers).filter(u => !u.isBanned);
+  filteredUsers = search
+    ? users.filter(u => (u.phone||'').includes(search) || (u.uid||'').includes(search) || (u.inviteCode||'').includes(search))
+    : users;
+  document.getElementById('user-count').textContent = filteredUsers.length;
+  const tbody = document.getElementById('user-table-body');
+  if (!filteredUsers.length) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#94a3b8;font-weight:700">No users found</td></tr>`; return; }
+  tbody.innerHTML = filteredUsers.map(u => {
+    const name = 'Member' + (u.uid||'').slice(-8)?.toUpperCase();
+    const vipColors = ['#94a3b8','#f59e0b','#3b82f6','#7c3aed','#ef4444'];
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar">${(u.phone||'?')[0]}</div><div><div style="font-weight:800;font-size:13px">${name}</div><div style="font-size:11px;color:#94a3b8">${u.inviteCode||'—'}</div></div></div></td>
+      <td><div style="font-weight:700">${u.phone||'—'}</div><div style="font-size:11px;color:#94a3b8">${u.uid||'—'}</div></td>
+      <td style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:900;color:var(--green)">₹${(u.balance||0).toFixed(2)}</td>
+      <td><span class="badge" style="background:${vipColors[u.vipLevel||0]}20;color:${vipColors[u.vipLevel||0]}">VIP ${u.vipLevel||0}</span></td>
+      <td style="font-weight:800">₹${(u.totalDeposit||0).toFixed(2)}</td>
+      <td style="font-weight:700">${(u.exp||0).toLocaleString()}</td>
+      <td><span class="badge badge-green">Active</span></td>
+      <td><div style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" onclick="openUserEdit('${u.uid}')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-sm" onclick="quickBan('${u.uid}')"><i class="fas fa-ban"></i></button></div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterUsers() { renderUsers(document.getElementById('user-search').value.trim()); }
+
+function openUserEdit(uid) {
+  currentEditUid = uid;
+  const u = allUsers[uid];
+  if (!u) return;
+  document.getElementById('user-modal-title').textContent = 'Edit: Member' + uid.slice(-8)?.toUpperCase();
+  document.getElementById('edit-balance').value = (u.balance||0).toFixed(2);
+  document.getElementById('edit-exp').value = u.exp||0;
+  document.getElementById('edit-vip').value = u.vipLevel||0;
+  openModal('user-modal');
+}
+
+function saveUserEdit() {
+  if (!currentEditUid) return;
+  const u = allUsers[currentEditUid];
+  u.balance = parseFloat(document.getElementById('edit-balance').value) || 0;
+  u.exp = parseInt(document.getElementById('edit-exp').value) || 0;
+  u.vipLevel = parseInt(document.getElementById('edit-vip').value) || 0;
+  persistUsers();
+  closeModal('user-modal');
+  renderUsers();
+  renderDashboard();
+  showToast('User updated successfully!');
+}
+
+function toggleBan() {
+  if (!currentEditUid) return;
+  const u = allUsers[currentEditUid];
+  u.isBanned = !u.isBanned;
+  persistUsers();
+  closeModal('user-modal');
+  renderUsers();
+  renderBans();
+  showToast(u.isBanned ? 'User banned!' : 'User unbanned!');
+}
+
+function quickBan(uid) {
+  if (!confirm('Are you sure you want to ban this user?')) return;
+  allUsers[uid].isBanned = true;
+  persistUsers();
+  renderUsers();
+  renderBans();
+  showToast('User banned!');
+}
+
+function renderBans() {
+  const banned = Object.values(allUsers).filter(u => u.isBanned);
+  const tbody = document.getElementById('ban-table-body');
+  if (!banned.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:30px;color:#94a3b8">No banned users</td></tr>'; return; }
+  tbody.innerHTML = banned.map(u => `<tr>
+    <td><div class="avatar" style="display:inline-flex">${(u.phone||'?')[0]}</div> Member${u.uid?.slice(-8)?.toUpperCase()}</td>
+    <td>${u.phone||'—'}</td>
+    <td>${new Date(u.createdAt||Date.now()).toLocaleDateString()}</td>
+    <td><button class="btn btn-success btn-sm" onclick="unban('${u.uid}')">Unban</button></td>
+  </tr>`).join('');
+}
+
+function unban(uid) { allUsers[uid].isBanned = false; persistUsers(); renderBans(); renderUsers(); showToast('User unbanned!'); }
+
+// ==================== DEPOSITS ====================
+function renderDeposits() {
+  const txs = getAllTransactions().filter(t => t.type === 'Deposit');
+  const filtered = depFilter === 'all' ? txs : txs.filter(t => t.status === depFilter);
+  document.getElementById('dep-pending-count').textContent = txs.filter(t=>t.status==='pending').length;
+  const tbody = document.getElementById('deposit-table-body');
+  if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:#94a3b8;font-weight:700">No ${depFilter} deposits</td></tr>`; return; }
+  tbody.innerHTML = filtered.map((t,i) => {
+    const statusBadge = t.status==='completed'?'badge-green':t.status==='pending'?'badge-orange':'badge-red';
+    const actions = t.status === 'pending'
+      ? `<div style="display:flex;gap:6px"><button class="btn btn-success btn-sm" onclick="approveDeposit('${t.uid}',${t.time})">✅ Approve</button><button class="btn btn-danger btn-sm" onclick="openReject('${t.uid}',${t.time},'deposit')">❌ Reject</button></div>`
+      : `<span class="badge ${statusBadge}">${t.status}</span>`;
+    return `<tr>
+      <td><div style="font-weight:800">${t.userName}</div><div style="font-size:11px;color:#94a3b8">${t.uid}</div></td>
+      <td style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:900;color:var(--green)">₹${t.amount.toFixed(2)}</td>
+      <td><span class="badge badge-blue">${t.channel||'UPI-QR'}</span></td>
+      <td style="font-size:12px;color:#64748b;font-weight:600">${new Date(t.time).toLocaleString()}</td>
+      <td><span class="badge ${statusBadge}">${t.status}</span></td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterDepStatus(status, el) {
+  depFilter = status;
+  document.querySelectorAll('#pg-deposits .tab-item').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderDeposits();
+}
+
+function approveDeposit(uid, time) {
+  const u = allUsers[uid];
+  if (!u) return;
+  const tx = u.transactions?.find(t => t.time === time && t.type === 'Deposit');
+  if (!tx) return;
+  tx.status = 'completed';
+  u.balance = (u.balance||0) + tx.amount;
+  u.totalDeposit = (u.totalDeposit||0) + tx.amount;
+  u.exp = (u.exp||0) + tx.amount;
+  u.vipLevel = getAdminVipLevel(u.exp);
+  persistUsers();
+  renderDeposits();
+  renderDashboard();
+  showToast(`✅ Deposit of ₹${tx.amount} approved for ${uid}!`);
+}
+
+// ==================== WITHDRAWALS ====================
+function renderWithdrawals() {
+  const txs = getAllTransactions().filter(t => t.type === 'Withdraw');
+  const filtered = witFilter === 'all' ? txs : txs.filter(t => t.status === witFilter);
+  document.getElementById('wit-pending-count').textContent = txs.filter(t=>t.status==='pending').length;
+  const tbody = document.getElementById('withdraw-table-body');
+  if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:#94a3b8;font-weight:700">No ${witFilter} withdrawals</td></tr>`; return; }
+  tbody.innerHTML = filtered.map(t => {
+    const statusBadge = t.status==='completed'?'badge-green':t.status==='pending'?'badge-orange':'badge-red';
+    const actions = t.status === 'pending'
+      ? `<div style="display:flex;gap:6px"><button class="btn btn-success btn-sm" onclick="completeWithdrawal('${t.uid}',${t.time})">✅ Complete</button><button class="btn btn-danger btn-sm" onclick="openReject('${t.uid}',${t.time},'withdrawal')">❌ Reject</button></div>`
+      : `<span class="badge ${statusBadge}">${t.status}</span>`;
+    return `<tr>
+      <td><div style="font-weight:800">${t.userName}</div><div style="font-size:11px;color:#94a3b8">${t.uid}</div></td>
+      <td style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:900;color:var(--red)">₹${Math.abs(t.amount).toFixed(2)}</td>
+      <td style="font-size:12px;font-weight:700">${t.account||'—'}</td>
+      <td style="font-size:12px;color:#64748b;font-weight:600">${new Date(t.time).toLocaleString()}</td>
+      <td><span class="badge ${statusBadge}">${t.status}</span></td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterWithdrawStatus(status, el) {
+  witFilter = status;
+  document.querySelectorAll('#pg-withdrawals .tab-item').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderWithdrawals();
+}
+
+function completeWithdrawal(uid, time) {
+  const u = allUsers[uid];
+  const tx = u?.transactions?.find(t => t.time === time && t.type === 'Withdraw');
+  if (!tx) return;
+  tx.status = 'completed';
+  persistUsers();
+  renderWithdrawals();
+  renderDashboard();
+  showToast(`✅ Withdrawal of ₹${Math.abs(tx.amount)} completed!`);
+}
+
+// ==================== REJECT ====================
+function openReject(uid, time, type) {
+  currentRejectItem = { uid, time };
+  currentRejectType = type;
+  openModal('reject-modal');
+}
+
+function confirmReject() {
+  const reason = document.getElementById('reject-reason').value.trim() || 'Rejected by admin';
+  const { uid, time } = currentRejectItem;
+  const u = allUsers[uid];
+  const txType = currentRejectType === 'deposit' ? 'Deposit' : 'Withdraw';
+  const tx = u?.transactions?.find(t => t.time === time && t.type === txType);
+  if (!tx) return;
+  tx.status = 'rejected';
+  tx.adminMessage = reason;
+  // Refund balance if withdrawal
+  if (currentRejectType === 'withdrawal') {
+    u.balance = (u.balance||0) + Math.abs(tx.amount);
+  }
+  persistUsers();
+  closeModal('reject-modal');
+  if (currentRejectType === 'deposit') renderDeposits(); else renderWithdrawals();
+  renderDashboard();
+  showToast('Request rejected: ' + reason);
+}
+
+// ==================== ALL TX ====================
+function renderAllTx() {
+  const txs = getAllTransactions().slice(0,50);
+  const tbody = document.getElementById('all-tx-body');
+  if (!txs.length) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:#94a3b8">No transactions</td></tr>`; return; }
+  tbody.innerHTML = txs.map(t => {
+    const statusBadge = t.status==='completed'?'badge-green':t.status==='pending'?'badge-orange':'badge-red';
+    const amtColor = t.amount > 0 ? 'var(--green)' : 'var(--red)';
+    return `<tr>
+      <td><div style="font-weight:800">${t.userName}</div></td>
+      <td><span class="badge badge-blue">${t.type}</span></td>
+      <td style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:900;color:${amtColor}">₹${Math.abs(t.amount).toFixed(2)}</td>
+      <td style="font-size:12px;color:#64748b;font-weight:600">${new Date(t.time).toLocaleString()}</td>
+      <td><span class="badge ${statusBadge}">${t.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== GIFT CODES ====================
+function generateGiftCode() {
+  const amt = parseFloat(document.getElementById('gift-amt').value);
+  const exp = parseInt(document.getElementById('gift-exp').value) || 10;
+  const max = parseInt(document.getElementById('gift-max').value) || 1;
+  if (!amt || amt < 10) { showToast('Enter a valid amount (min ₹10)'); return; }
+  const code = 'FC' + Math.random().toString(36).substr(2,6).toUpperCase();
+  const expiresAt = Date.now() + exp * 60 * 1000;
+  const stored = localStorage.getItem('fc_gift_codes');
+  const codes = stored ? JSON.parse(stored) : {};
+  codes[code] = { amount: amt, expiresAt, max, used: 0, createdAt: Date.now() };
+  localStorage.setItem('fc_gift_codes', JSON.stringify(codes));
+  generatedGiftCode = code;
+  const result = document.getElementById('gift-result');
+  document.getElementById('gift-code-val').textContent = code;
+  document.getElementById('gift-code-exp').textContent = `Valid for ${exp} minutes • ₹${amt} reward`;
+  result.style.display = 'block';
+  renderGiftCodes();
+  showToast(`Gift code ${code} created!`);
+}
+
+function renderGiftCodes() {
+  const stored = localStorage.getItem('fc_gift_codes');
+  const codes = stored ? JSON.parse(stored) : {};
+  const tbody = document.getElementById('gift-table-body');
+  const entries = Object.entries(codes).sort((a,b) => b[1].createdAt - a[1].createdAt);
+  if (!entries.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:#94a3b8">No codes generated</td></tr>'; return; }
+  tbody.innerHTML = entries.map(([code, c]) => {
+    const expired = c.expiresAt < Date.now();
+    const statusBadge = expired ? 'badge-gray' : 'badge-green';
+    const status = expired ? 'Expired' : 'Active';
+    return `<tr>
+      <td style="font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:2px">${code}</td>
+      <td style="font-weight:800;color:var(--green)">₹${c.amount}</td>
+      <td><span class="badge ${statusBadge}">${status}</span></td>
+      <td style="font-weight:700">${c.used||0} / ${c.max}</td>
+    </tr>`;
+  }).join('');
+}
+
+function copyGiftCode() {
+  navigator.clipboard.writeText(generatedGiftCode).then(() => showToast('Code copied: ' + generatedGiftCode)).catch(() => showToast('Code: ' + generatedGiftCode));
+}
+
+// ==================== ANNOUNCEMENTS ====================
+function saveAnnouncement() {
+  const text = document.getElementById('announce-text').value.trim();
+  localStorage.setItem('fc_announcement', text);
+  document.getElementById('announce-preview').textContent = text;
+  showToast('Announcement published!');
+}
+document.getElementById('announce-text')?.addEventListener('input', function() {
+  document.getElementById('announce-preview').textContent = this.value;
+});
+
+// ==================== UTILS ====================
+function persistUsers() { localStorage.setItem('fc_users', JSON.stringify(allUsers)); }
+
+function getAdminVipLevel(exp) {
+  if (exp >= 4000000) return 4;
+  if (exp >= 400000) return 3;
+  if (exp >= 30000) return 2;
+  if (exp >= 3000) return 1;
+  return 0;
+}
+
+function showAdminPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => { p.style.display='none'; p.classList.remove('active'); });
+  const pg = document.getElementById(id);
+  if (pg) { pg.style.display='block'; pg.classList.add('active'); }
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (document.querySelector('#sidebar').classList.contains('open') && window.innerWidth < 768) toggleSidebar();
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast-el');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function updateClock() {
+  const el = document.getElementById('admin-time');
+  if (el) el.textContent = new Date().toLocaleString();
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
